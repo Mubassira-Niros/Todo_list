@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>School Period Manager </title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #132c3c 0%, #0a1a24 100%);
+            margin: 0;
+            padding: 24px 16px;
+            min-height: 100vh;
+        }
+        .app-card {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -10px rgba(0,0,0,0.4);
+            padding: 1.5rem 1.8rem;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin: 0 0 0.2rem 0;
+            background: linear-gradient(135deg, #1d5e7a, #2c4c6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .subtitle {
+            color: #2c5368;
+            margin-bottom: 1.6rem;
+            border-left: 4px solid #2c7f9e;
+            padding-left: 14px;
+            font-weight: 500;
+        }
+        .form-grid {
+            background: #f6fafe;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.6rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: flex-end;
+            border: 1px solid #dee9f2;
+        }
+        .field {
+            flex: 1 1 170px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 140px;
+        }
+        .field label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #1f576e;
+        }
+        select, input {
+            padding: 10px 14px;
+            border-radius: 60px;
+            border: 1.5px solid #cbdce9;
+            background: white;
+            font-weight: 500;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        select:focus, input:focus {
+            border-color: #2c8dad;
+            box-shadow: 0 0 0 3px rgba(44,141,173,0.2);
+        }
+        button {
+            padding: 10px 22px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .btn-primary { background: #1f6e8c; color: white; }
+        .btn-primary:hover { background: #0e5570; transform: scale(0.97); }
+        .btn-update { background: #2a7f6e; color: white; }
+        .btn-update:hover { background: #1c5c4e; }
+        .btn-danger { background: #b13e3e; color: white; }
+        .btn-danger:hover { background: #8f2b2b; }
+        .btn-cancel { background: #8a9aa8; color: white; }
+        .table-container {
+            overflow-x: auto;
+            border-radius: 1.2rem;
+            background: white;
+            border: 1px solid #eef3fc;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            background: #1b3b4f;
+            color: white;
+            padding: 14px 10px;
+            font-weight: 600;
+        }
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #eef2f7;
+            vertical-align: middle;
+            background-color: #ffffff;
+        }
+        .badge-status {
+            display: inline-flex;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .status-completed { background: #c8efd6; color: #136b3a; }
+        .status-pending { background: #ffefc0; color: #b35f06; }
+        .status-running { background: #dcf2fe; color: #006994; }
+        .timer-chip {
+            font-family: monospace;
+            background: #f0f4fc;
+            padding: 5px 10px;
+            border-radius: 32px;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .running-chip { background: #e0f0fa; color: #005f73; }
+        .action-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .action-btn {
+            background: #eef2fa;
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            border-radius: 32px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.1s;
+        }
+        .edit-btn { background: #ffdfaa; color: #aa6f20; }
+        .delete-btn { background: #ffc9c9; color: #b11f1f; }
+        .start-btn { background: #b9e6d9; color: #006b4f; }
+        .pause-btn { background: #f7ddb3; color: #a45d2e; }
+        .reset-btn { background: #cbdffa; color: #1f5e8c; }
+        .pending-reset-btn { background: #cfe3ff; color: #164a6b; }
+        .action-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+        .completed-row td { background: #f6fcf6; opacity: 0.85; }
+        footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #2f6c7a;
+        }
+        .edit-mode-indicator {
+            background: #ffe0b5;
+            padding: 6px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 12px;
+            color: #a5580c;
+        }
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div class="app-card">
+    <h1>⏰ Subject Period Notifier</h1>
+    <div class="subtitle">⚡ TimeTable - Time base Calculation </div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label>📖 SUBJECT</label>
+            <select id="subjectSelect">
+                <option value="Religions">Religions</option><option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option><option value="History">History</option>
+                <option value="English">English</option><option value="Tamil">Tamil</option>
+                <option value="Sinhala">Sinhala</option>
+                <option value="Geography">Geography</option>
+                <option value="HPE">HPE</option>
+                <option value="Art">Art</option>
+                <option value="Commerce">Commerce</option>
+                <option value="ICT">ICT</option>
+                <option value="Agriculture">Agriculture</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>⏱️ PERIOD (1-9)</label>
+            <select id="periodSelect">
+                <option value="1">Period 1</option><option value="2">Period 2</option><option value="3">Period 3</option>
+                <option value="4">Period 4</option><option value="5">Period 5</option><option value="6">Period 6</option>
+                <option value="7">Period 7</option><option value="8">Period 8</option><option value="9">Period 9</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>⏲️ DURATION (minutes)</label>
+            <input type="number" id="minutesInput" min="1" max="180" value="45" step="1">
+        </div>
+        <div class="form-actions">
+            <button class="btn-primary" id="addBtn">➕ ADD PERIOD</button>
+            <button class="btn-update" id="updateBtn" style="display: none;">✏️ UPDATE TASK</button>
+            <button class="btn-cancel" id="cancelEditBtn" style="display: none;">❌ CANCEL</button>
+            <button class="btn-danger" id="clearAllBtn">🗑️ CLEAR ALL</button>
+        </div>
+        <div id="editBadge" class="edit-mode-indicator" style="display: none;">✏️ EDIT MODE ACTIVE</div>
+    </div>
+
+    <div class="table-container">
+        <table id="timetable">
+            <thead>
+                <tr><th>📚 Subject</th><th>⏱️ Period</th><th>⏲️ Duration</th><th>⏳ ELAPSED</th><th>⌛ REMAINING</th><th>📌 Status</th><th>⚡ Controls</th></tr>
+            </thead>
+            <tbody id="timetableBody"></tbody>
+        </table>
+    </div>
+    <footer>✅ <strong>Smart Edit</strong> → Update any period, timer stays attached. Start works every time.</footer>
+</div>
+
+<script>
+    // ---------- DATA MODEL ----------
+    let tasks = [];            // each { id, subject, period, durationMinutes, remainingSeconds, status }
+    let timerMap = new Map();  // id -> intervalId
+    let editingTaskId = null;  // null or task.id currently being edited
+
+    // ----- helper: format mm:ss -----
+    function formatTime(seconds) {
+        if (seconds < 0) seconds = 0;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // elapsed seconds based on remaining
+    function getElapsedSeconds(task) {
+        if (task.status === "Completed") return task.durationMinutes * 60;
+        const total = task.durationMinutes * 60;
+        let remaining = task.remainingSeconds ?? total;
+        if (remaining < 0) remaining = 0;
+        return Math.max(0, total - remaining);
+    }
+
+    // stop a specific timer
+    function stopTimer(taskId) {
+        if (timerMap.has(taskId)) {
+            clearInterval(timerMap.get(taskId));
+            timerMap.delete(taskId);
+        }
+    }
+
+    // mark task as completed (with optional alert)
+    function completeTask(taskId, showAlert = true) {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task || task.status === "Completed") return;
+        stopTimer(taskId);
+        task.status = "Completed";
+        task.remainingSeconds = 0;
+        saveToLocal();
+        renderTable();
+        if (showAlert) {
+            alert(`✅ TIME FINISHED!\n"${task.subject}" (Period ${task.period}) is now COMPLETE.`);
+        }
+    }
+
+    // reset a task to pending with full remaining time
+    function resetToPending(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+        stopTimer(taskId);
+        task.status = "Pending";
+        task.remainingSeconds = task.durationMinutes * 60;
+        saveToLocal();
+        renderTable();
+    }
+
+    // ---------- CORE TIMER - RELIABLE ----------
+    function startTimer(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+        if (task.status === "Completed") return;
+
+        // if remaining seconds <=0, reset to full duration first
+        if (task.remainingSeconds <= 0) {
+            task.remainingSeconds = task.durationMinutes * 60;
+            task.status = "Pending";
+            saveToLocal();
+            renderTable();
+        }
+
+        // kill any existing interval for this task (avoid double timers)
+        if (timerMap.has(taskId)) {
+            stopTimer(taskId);
+        }
+
+        // set status to Running
+        task.status = "Running";
+        saveToLocal();
+        renderTable();
+
+        // edge: if still zero after reset (shouldn't happen), complete immediately
+        if (task.remainingSeconds <= 0) {
+            completeTask(taskId, true);
+            return;
+        }
+
+        const intervalId = setInterval(() => {
+            const currentTask = tasks.find(t => t.id === taskId);
+            if (!currentTask) {
+                stopTimer(taskId);
+                return;
+            }
+            // only count down if status is still Running
+            if (currentTask.status !== "Running") {
+                stopTimer(taskId);
+                renderTable();
+                return;
+            }
+
+            if (currentTask.remainingSeconds <= 1) {
+                currentTask.remainingSeconds = 0;
+                stopTimer(taskId);
+                completeTask(taskId, true);
+                renderTable();
+            } else {
+                currentTask.remainingSeconds--;
+                saveToLocal();
+                renderTable();
+            }
+        }, 1000);
+
+        timerMap.set(taskId, intervalId);
+        saveToLocal();
+        renderTable();
+    }
+
+    function pauseTimer(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+        if (task.status === "Running") {
+            stopTimer(taskId);
+            task.status = "Pending";
+            saveToLocal();
+            renderTable();
+        }
+    }
+
+    // delete task (stops timer, removes from tasks)
+    function deleteTask(taskId) {
+        const idx = tasks.findIndex(t => t.id === taskId);
+        if (idx === -1) return;
+        stopTimer(taskId);
+        tasks.splice(idx, 1);
+        // if we were editing this task, exit edit mode gracefully
+        if (editingTaskId === taskId) {
+            exitEditMode();
+        }
+        saveToLocal();
+        renderTable();
+    }
+
+    // ---------- EDIT MODE: IN-PLACE UPDATE (NO DELETE/RECREATE) ----------
+    function enterEditMode(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        // cancel any ongoing edit first
+        if (editingTaskId !== null) {
+            exitEditMode();
+        }
+
+        editingTaskId = task.id;
+        // fill form with current values
+        document.getElementById("subjectSelect").value = task.subject;
+        document.getElementById("minutesInput").value = task.durationMinutes;
+        document.getElementById("periodSelect").value = task.period.toString();
+
+        // toggle UI
+        document.getElementById("addBtn").style.display = "none";
+        document.getElementById("updateBtn").style.display = "inline-flex";
+        document.getElementById("cancelEditBtn").style.display = "inline-flex";
+        document.getElementById("editBadge").style.display = "inline-block";
+
+        // update period dropdown disabling other periods, exclude the one being edited
+        updatePeriodDropdownForEdit();
+    }
+
+    function exitEditMode() {
+        editingTaskId = null;
+        // revert buttons
+        document.getElementById("addBtn").style.display = "inline-flex";
+        document.getElementById("updateBtn").style.display = "none";
+        document.getElementById("cancelEditBtn").style.display = "none";
+        document.getElementById("editBadge").style.display = "none";
+        // restore normal period dropdown (all used periods disabled)
+        updatePeriodDropdown();
+        // clear any temporary highlight
+        renderTable();
+    }
+
+    // apply the changes from edit mode to the existing task (same id)
+    function applyEdit() {
+        if (editingTaskId === null) return;
+
+        const task = tasks.find(t => t.id === editingTaskId);
+        if (!task) {
+            exitEditMode();
+            return;
+        }
+
+        const newSubject = document.getElementById("subjectSelect").value;
+        const newPeriodRaw = document.getElementById("periodSelect").value;
+        const newDuration = parseInt(document.getElementById("minutesInput").value, 10);
+        const newPeriod = parseInt(newPeriodRaw, 10);
+
+        if (!newSubject) { alert("Please select a subject"); return; }
+        if (isNaN(newDuration) || newDuration <= 0) { alert("Duration must be greater than 0 minutes"); return; }
+
+        // check period conflict with other tasks (excluding current task)
+        const conflict = tasks.some(t => t.id !== editingTaskId && t.period === newPeriod);
+        if (conflict) {
+            alert(`❌ Period ${newPeriod} is already used by another subject. Choose a different period.`);
+            return;
+        }
+
+        // stop timer if task was running
+        if (task.status === "Running") {
+            stopTimer(task.id);
+        }
+
+        // update fields (in-place, id unchanged)
+        task.subject = newSubject;
+        task.period = newPeriod;
+        task.durationMinutes = newDuration;
+
+        // important: reset timer state to fresh Pending (full remaining)
+        task.status = "Pending";
+        task.remainingSeconds = newDuration * 60;
+
+        saveToLocal();
+        exitEditMode();          // clears edit mode, updates UI
+        tasks.sort((a, b) => a.period - b.period);
+        renderTable();          // fresh render, start button will work perfectly
+    }
+
+    // add new period (standard)
+    function addNewTask() {
+        if (editingTaskId !== null) {
+            alert("Please finish editing (click Update or Cancel) before adding a new period.");
+            return;
+        }
+
+        const subject = document.getElementById("subjectSelect").value;
+        const periodRaw = document.getElementById("periodSelect").value;
+        const minutes = parseInt(document.getElementById("minutesInput").value, 10);
+        if (!subject) { alert("Select a subject"); return; }
+        if (isNaN(minutes) || minutes <= 0) { alert("Duration must be > 0 minutes"); return; }
+        const period = parseInt(periodRaw, 10);
+
+        if (tasks.some(t => t.period === period)) {
+            alert(`❌ Period ${period} is already taken. Choose another period.`);
+            return;
+        }
+
+        const newId = Date.now() + Math.random() * 10000;
+        const newTask = {
+            id: newId,
+            subject: subject,
+            period: period,
+            durationMinutes: minutes,
+            remainingSeconds: minutes * 60,
+            status: "Pending"
+        };
+        tasks.push(newTask);
+        tasks.sort((a, b) => a.period - b.period);
+        saveToLocal();
+        renderTable();
+    }
+
+    function clearAllTasks() {
+        if (confirm("⚠️ Delete ALL periods? All running timers will stop.")) {
+            // stop all timers
+            for (let id of timerMap.keys()) stopTimer(id);
+            tasks = [];
+            if (editingTaskId !== null) exitEditMode();
+            saveToLocal();
+            renderTable();
+        }
+    }
+
+    // ----- PERIOD DROPDOWN HELPERS (dynamic disable) -----
+    function updatePeriodDropdown() {
+        const periodSelect = document.getElementById("periodSelect");
+        if (!periodSelect) return;
+        const usedPeriods = new Set(tasks.map(t => t.period));
+        for (let i = 0; i < periodSelect.options.length; i++) {
+            const opt = periodSelect.options[i];
+            const val = parseInt(opt.value, 10);
+            opt.disabled = usedPeriods.has(val);
+        }
+        // if current selected is disabled, pick first enabled
+        const current = parseInt(periodSelect.value, 10);
+        if (usedPeriods.has(current)) {
+            for (let i = 0; i < periodSelect.options.length; i++) {
+                if (!periodSelect.options[i].disabled) {
+                    periodSelect.value = periodSelect.options[i].value;
+                    break;
+                }
+            }
+        }
+    }
+
+    function updatePeriodDropdownForEdit() {
+        const periodSelect = document.getElementById("periodSelect");
+        if (!periodSelect) return;
+        const usedPeriods = new Set();
+        for (let t of tasks) {
+            if (editingTaskId !== null && t.id === editingTaskId) continue;
+            usedPeriods.add(t.period);
+        }
+        for (let i = 0; i < periodSelect.options.length; i++) {
+            const opt = periodSelect.options[i];
+            const val = parseInt(opt.value, 10);
+            opt.disabled = usedPeriods.has(val);
+        }
+        // ensure current selected is not disabled (for the editing task's original period it's allowed)
+        const currentVal = parseInt(periodSelect.value, 10);
+        if (usedPeriods.has(currentVal) && !(editingTaskId && tasks.find(t=>t.id===editingTaskId)?.period === currentVal)) {
+            for (let i = 0; i < periodSelect.options.length; i++) {
+                if (!periodSelect.options[i].disabled) {
+                    periodSelect.value = periodSelect.options[i].value;
+                    break;
+                }
+            }
+        }
+    }
+
+    // ----- LOCALSTORAGE -----
+    function saveToLocal() {
+        localStorage.setItem("smartPeriodFixedFinal", JSON.stringify(tasks));
+    }
+
+    function loadFromLocal() {
+        const stored = localStorage.getItem("smartPeriodFixedFinal");
+        if (stored) {
+            tasks = JSON.parse(stored);
+            tasks = tasks.filter(t => t.subject && t.period).map(t => {
+                // sanitize
+                if (t.status === "Completed") {
+                    t.remainingSeconds = 0;
+                } else {
+                    if (t.remainingSeconds === undefined || t.remainingSeconds === null || t.remainingSeconds <= 0) {
+                        t.remainingSeconds = (t.durationMinutes || 45) * 60;
+                    }
+                    if (t.remainingSeconds > (t.durationMinutes * 60)) {
+                        t.remainingSeconds = t.durationMinutes * 60;
+                    }
+                    if (t.status === "Running") t.status = "Pending"; // no active timers on load
+                    if (t.status !== "Pending" && t.status !== "Completed") t.status = "Pending";
+                }
+                return t;
+            });
+        } else {
+            // default demo data
+            tasks = [
+                { id: Date.now()+1001, subject: "Mathematics", period: 2, durationMinutes: 40, remainingSeconds: 40*60, status: "Pending" },
+                { id: Date.now()+1002, subject: "Science", period: 3, durationMinutes: 45, remainingSeconds: 45*60, status: "Pending" },
+                { id: Date.now()+1003, subject: "ICT", period: 5, durationMinutes: 35, remainingSeconds: 0, status: "Completed" }
+            ];
+        }
+        tasks.sort((a,b) => a.period - b.period);
+    }
+
+    // ----- RENDER TABLE (with event binding) -----
+    function renderTable() {
+        const tbody = document.getElementById("timetableBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        if (tasks.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:40px;">📭 No periods added. Add subjects above.</td></tr>`;
+        } else {
+            tasks.forEach(task => {
+                const isCompleted = task.status === "Completed";
+                const isRunning = task.status === "Running";
+                const isPending = task.status === "Pending";
+
+                const rowClass = isCompleted ? "completed-row" : "";
+                const elapsed = formatTime(getElapsedSeconds(task));
+                const remaining = formatTime(isCompleted ? 0 : (task.remainingSeconds || 0));
+                const durationLabel = `${task.durationMinutes} min`;
+
+                let statusLabel = "⏳ Pending";
+                let statusClass = "status-pending";
+                if (isCompleted) { statusLabel = "✅ Completed"; statusClass = "status-completed"; }
+                if (isRunning) { statusLabel = "▶️ Running"; statusClass = "status-running"; }
+
+                let btns = `<div class="action-group">`;
+                btns += `<button class="action-btn edit-btn" data-action="edit" data-id="${task.id}">✏️ Edit</button>`;
+                btns += `<button class="action-btn delete-btn" data-action="delete" data-id="${task.id}">🗑️ Del</button>`;
+                if (!isCompleted) {
+                    if (isRunning) {
+                        btns += `<button class="action-btn pause-btn" data-action="pause" data-id="${task.id}">⏸️ Pause</button>`;
+                    } else {
+                        btns += `<button class="action-btn start-btn" data-action="start" data-id="${task.id}">▶️ Start</button>`;
+                    }
+                    btns += `<button class="action-btn reset-btn" data-action="reset" data-id="${task.id}">🔄 Reset</button>`;
+                } else {
+                    btns += `<button class="action-btn pending-reset-btn" data-action="resetPending" data-id="${task.id}">⏰ Set Pending</button>`;
+                }
+                btns += `</div>`;
+
+                const row = document.createElement('tr');
+                row.className = rowClass;
+                row.innerHTML = `
+                    <td style="font-weight:600;">${escapeHtml(task.subject)}</td>
+                    <td><strong>P${task.period}</strong></td>
+                    <td>${durationLabel}</td>
+                    <td><span class="timer-chip running-chip">▶️ ${elapsed}</span></td>
+                    <td><span class="timer-chip">⏳ ${remaining}</span></td>
+                    <td><span class="badge-status ${statusClass}">${statusLabel}</span></td>
+                    <td>${btns}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // update dropdown disabled states based on current mode
+        if (editingTaskId !== null) {
+            updatePeriodDropdownForEdit();
+        } else {
+            updatePeriodDropdown();
+        }
+
+        // attach event listeners to dynamic buttons (clean previous to avoid duplicates)
+        document.querySelectorAll("[data-action]").forEach(btn => {
+            btn.removeEventListener("click", globalActionHandler);
+            btn.addEventListener("click", globalActionHandler);
+        });
+    }
+
+    // Global handler for all dynamic buttons
+    function globalActionHandler(e) {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        const action = btn.getAttribute("data-action");
+        const id = parseInt(btn.getAttribute("data-id"), 10);
+        if (isNaN(id)) return;
+
+        switch(action) {
+            case "edit":
+                enterEditMode(id);
+                break;
+            case "delete":
+                if (confirm("Delete this period?")) deleteTask(id);
+                break;
+            case "start":
+                startTimer(id);
+                break;
+            case "pause":
+                pauseTimer(id);
+                break;
+            case "reset":
+                resetToPending(id);
+                break;
+            case "resetPending":
+                resetToPending(id);
+                break;
+            default: break;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+    }
+
+    function stopAllTimers() {
+        for (let id of timerMap.keys()) stopTimer(id);
+    }
+
+    // ----- INITIALIZATION -----
+    function init() {
+        stopAllTimers();
+        loadFromLocal();
+        saveToLocal();
+        renderTable();
+        if (editingTaskId) exitEditMode(); // safety
+    }
+
+    // UI event bindings
+    document.getElementById("addBtn").addEventListener("click", addNewTask);
+    document.getElementById("updateBtn").addEventListener("click", applyEdit);
+    document.getElementById("cancelEditBtn").addEventListener("click", () => exitEditMode());
+    document.getElementById("clearAllBtn").addEventListener("click", clearAllTasks);
+    window.addEventListener("beforeunload", () => stopAllTimers());
+
+    init();
+</script>
+</body>
+</html>
